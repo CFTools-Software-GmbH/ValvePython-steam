@@ -52,6 +52,35 @@ class Util_Proto_Functions(unittest.TestCase):
         self.assertEqual(utp.clear_proto_bit(proto_mask | 123), 123)
         self.assertEqual(utp.clear_proto_bit((proto_mask - 1) | proto_mask), proto_mask - 1)
 
+    def test_is_repeated_protobuf7_is_repeated(self):
+        class Desc(object):
+            is_repeated = True
+        self.assertTrue(utp._is_repeated(Desc()))
+
+        class Optional(object):
+            is_repeated = False
+        self.assertFalse(utp._is_repeated(Optional()))
+
+    def test_is_repeated_legacy_label(self):
+        class Repeated(object):
+            LABEL_REPEATED = 3
+            label = 3
+        self.assertTrue(utp._is_repeated(Repeated()))
+
+        class Optional(object):
+            LABEL_REPEATED = 3
+            label = 1
+        self.assertFalse(utp._is_repeated(Optional()))
+
+    def test_is_repeated_missing_attributes(self):
+        self.assertFalse(utp._is_repeated(object()))
+
+    def test_is_repeated_real_descriptors(self):
+        fields = ComplexProtoMessage.DESCRIPTOR.fields_by_name
+        self.assertTrue(utp._is_repeated(fields['list_number32']))
+        self.assertTrue(utp._is_repeated(fields['messages']))
+        self.assertFalse(utp._is_repeated(fields['number32']))
+
 class Util_Proto(unittest.TestCase):
     def setUp(self):
         self.msg = ComplexProtoMessage()
